@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atlas Graph Profile 1.0.0",
+  "type": "object",
+  "required": ["graphProfileVersion", "knowledgeSchemaVersion", "views"],
+  "properties": {
+    "graphProfileVersion": {"const": "1.0.0"},
+    "knowledgeSchemaVersion": {"const": "1.0.0"},
+    "views": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/view"}},
+    "propagationRules": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/propagationRule"}
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"},
+    "text": {"type": "string", "pattern": "\\S"},
+    "status": {"enum": ["confirmed", "inferred", "unknown", "proposed"]},
+    "evidenceList": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "evidence": {
+      "type": "object",
+      "required": ["kind", "path", "note"],
+      "properties": {
+        "kind": {"enum": ["source_code", "ddl", "config", "document", "test", "git", "other"]},
+        "path": {"$ref": "#/$defs/text"},
+        "note": {"$ref": "#/$defs/text"},
+        "symbol": {"$ref": "#/$defs/text"},
+        "startLine": {"type": "integer", "minimum": 1},
+        "endLine": {"type": "integer", "minimum": 1},
+        "revision": {"$ref": "#/$defs/text"}
+      },
+      "additionalProperties": false
+    },
+    "relationRef": {
+      "type": "object",
+      "required": ["from", "to", "type"],
+      "properties": {
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/id"}
+      },
+      "additionalProperties": false
+    },
+    "pathStep": {
+      "type": "object",
+      "required": ["from", "to", "type"],
+      "properties": {
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/id"},
+        "direction": {"enum": ["forward", "reverse"]}
+      },
+      "additionalProperties": false
+    },
+    "mainPath": {
+      "type": "object",
+      "required": ["id", "title", "relations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "title": {"$ref": "#/$defs/text"},
+        "relations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/pathStep"}},
+        "evidence": {"$ref": "#/$defs/evidenceList"}
+      },
+      "additionalProperties": false
+    },
+    "nodeHint": {
+      "type": "object",
+      "required": ["objectId"],
+      "properties": {
+        "objectId": {"$ref": "#/$defs/id"},
+        "level": {"enum": ["primary", "secondary", "evidence"]},
+        "group": {"$ref": "#/$defs/text"}
+      },
+      "additionalProperties": false
+    },
+    "insight": {
+      "type": "object",
+      "required": ["id", "kind", "text"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["summary", "risk", "observation"]},
+        "text": {"$ref": "#/$defs/text"},
+        "status": {"$ref": "#/$defs/status"},
+        "objectIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "relationRefs": {"type": "array", "items": {"$ref": "#/$defs/relationRef"}},
+        "evidence": {"$ref": "#/$defs/evidenceList"}
+      },
+      "additionalProperties": false
+    },
+    "view": {
+      "type": "object",
+      "required": ["id", "title", "mode"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "title": {"$ref": "#/$defs/text"},
+        "mode": {"enum": ["overview", "main_chain", "trace", "impact"]},
+        "layout": {"enum": ["grouped", "layered", "radial"]},
+        "rootId": {"$ref": "#/$defs/id"},
+        "objectIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "nodeHints": {"type": "array", "items": {"$ref": "#/$defs/nodeHint"}},
+        "mainPaths": {"type": "array", "items": {"$ref": "#/$defs/mainPath"}},
+        "insights": {"type": "array", "items": {"$ref": "#/$defs/insight"}}
+      },
+      "additionalProperties": false
+    },
+    "propagationRule": {
+      "type": "object",
+      "required": ["type", "direction"],
+      "properties": {
+        "type": {"$ref": "#/$defs/id"},
+        "direction": {"enum": ["outgoing", "incoming"]},
+        "rationale": {"$ref": "#/$defs/text"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

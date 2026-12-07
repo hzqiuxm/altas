@@ -1,0 +1,20 @@
+{
+  "projectName": "满员力 M1/M3",
+  "projectVersion": "满员力业务图谱示例",
+  "sourceCommit": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+  "schemaVersion": "1.0.0",
+  "rendererVersion": "1.1.0",
+  "designSystemVersion": "1.1.0",
+  "analyzerVersion": "1.1.0",
+  "graphRendererVersion": "2.0.0",
+  "theme": "black-gold",
+  "knowledgeSha256": "7cf30dc4a12de08e54efb4eca5de23f4872de53d49e1193673c48af36999bacb",
+  "validationErrors": [],
+  "validationWarnings": [
+    "Semantic accuracy, sensitive data and runtime behavior require manual review."
+  ],
+  "builtAt": "2026-12-07T13:02:26.292666+00:00",
+  "html": "project-atlas.html",
+  "graphProfileVersion": "1.0.0",
+  "graphProfileSha256": "d29d92ab87931e56c25f904e34cfe663428cfc568bc906b9b10d900d3655be5f"
+}

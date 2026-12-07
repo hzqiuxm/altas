@@ -1,0 +1,452 @@
+{
+  "graphProfileVersion": "1.0.0",
+  "knowledgeSchemaVersion": "1.0.0",
+  "propagationRules": [
+    {
+      "type": "triggers",
+      "direction": "outgoing",
+      "rationale": "生产方改变事件或事实结构时，核对被触发的消费入口、匹配条件及幂等处理。"
+    },
+    {
+      "type": "writes",
+      "direction": "outgoing",
+      "rationale": "写入方改变字段、状态或保存时点时，核对目标表的逻辑约束及兼容性。"
+    },
+    {
+      "type": "logical_ref",
+      "direction": "incoming",
+      "rationale": "被引用对象的业务键发生变化时，核对引用方的匹配条件。依据是逻辑引用，不能据此认定存在物理外键。"
+    }
+  ],
+  "views": [
+    {
+      "id": "checkout-overview",
+      "title": "POS 结账、OM 事实与独立消费",
+      "mode": "overview",
+      "layout": "radial",
+      "rootId": "m-fact",
+      "objectIds": [
+        "p-pos",
+        "i-sync",
+        "f-checkout",
+        "r-race",
+        "m-fact",
+        "r-fact-id",
+        "t-myl_fact_record",
+        "m-taskmanage",
+        "t-myl_task_progress",
+        "m-commission",
+        "m-income",
+        "t-myl_income_final_detail",
+        "a-get-biz-mrl-income-final-detail-page",
+        "p-pc"
+      ],
+      "nodeHints": [
+        {
+          "objectId": "p-pos",
+          "level": "primary",
+          "group": "POS 交易"
+        },
+        {
+          "objectId": "i-sync",
+          "level": "primary",
+          "group": "订单事件"
+        },
+        {
+          "objectId": "f-checkout",
+          "level": "secondary",
+          "group": "订单事件"
+        },
+        {
+          "objectId": "r-race",
+          "level": "secondary",
+          "group": "订单事件"
+        },
+        {
+          "objectId": "m-fact",
+          "level": "primary",
+          "group": "事实与归属"
+        },
+        {
+          "objectId": "r-fact-id",
+          "level": "secondary",
+          "group": "事实与归属"
+        },
+        {
+          "objectId": "t-myl_fact_record",
+          "level": "secondary",
+          "group": "事实与归属"
+        },
+        {
+          "objectId": "m-taskmanage",
+          "level": "primary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "t-myl_task_progress",
+          "level": "secondary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "m-commission",
+          "level": "primary",
+          "group": "提成与结算"
+        },
+        {
+          "objectId": "m-income",
+          "level": "secondary",
+          "group": "提成与结算"
+        },
+        {
+          "objectId": "t-myl_income_final_detail",
+          "level": "secondary",
+          "group": "提成与结算"
+        },
+        {
+          "objectId": "a-get-biz-mrl-income-final-detail-page",
+          "level": "secondary",
+          "group": "商家查询"
+        },
+        {
+          "objectId": "p-pc",
+          "level": "secondary",
+          "group": "商家查询"
+        }
+      ],
+      "mainPaths": [
+        {
+          "id": "pos-fact",
+          "title": "POS 同步到 OM 事实",
+          "relations": [
+            {
+              "from": "p-pos",
+              "to": "i-sync",
+              "type": "triggers"
+            },
+            {
+              "from": "i-sync",
+              "to": "m-fact",
+              "type": "triggers"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "pos-server/wolf-pos-api/src/main/java/com/kevin/pos/api/service/orderPay/impl/OrderPayServiceImpl.java",
+              "note": "POS 结账产生同步事件\npos-server · dev\n发布结账之后注册预订判定提交后回调。",
+              "startLine": 5206,
+              "endLine": 5214,
+              "revision": "c38043e3c0752e2cb82ec9fba9ee14e79de6333c",
+              "symbol": "OrderPayServiceImpl"
+            },
+            {
+              "kind": "document",
+              "path": "om-servser/doc/满员力项目部署文档-2026-10-22.md",
+              "note": "同步任务依赖及路由建表\nom-servser · dev\n随仓说明。表存在性、路由启用、扫描频次须核对实际环境。\n用于说明设计或部署资料。",
+              "startLine": 1081,
+              "endLine": 1106,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            }
+          ]
+        },
+        {
+          "id": "task-progress",
+          "title": "按任务实例匹配并写入进度",
+          "relations": [
+            {
+              "from": "m-fact",
+              "to": "m-taskmanage",
+              "type": "triggers"
+            },
+            {
+              "from": "m-taskmanage",
+              "to": "t-myl_task_progress",
+              "type": "writes"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/IncomeFactConsumeAppService.java",
+              "note": "任务事实独立消费\nom-servser · dev",
+              "startLine": 60,
+              "endLine": 105,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            },
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/IncomeFactConsumeAppService.java",
+              "note": "任务事实独立消费\nom-servser · dev",
+              "startLine": 60,
+              "endLine": 105,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            }
+          ]
+        },
+        {
+          "id": "commission-consume",
+          "title": "按提成规则独立消费",
+          "relations": [
+            {
+              "from": "m-fact",
+              "to": "m-commission",
+              "type": "triggers"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/application/CommissionFactConsumeAppService.java",
+              "note": "提成事实消费\nom-servser · dev",
+              "startLine": 64,
+              "endLine": 97,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            }
+          ]
+        }
+      ],
+      "insights": [
+        {
+          "id": "separate-consumers",
+          "kind": "summary",
+          "status": "confirmed",
+          "text": "POS 发布同步事件，OM 构建事实。任务分支按实例判定并写进度，提成分支依据自身规则独立消费同一事实来源。",
+          "objectIds": [
+            "p-pos",
+            "i-sync",
+            "m-fact",
+            "m-taskmanage",
+            "m-commission",
+            "t-myl_task_progress"
+          ],
+          "relationRefs": [
+            {
+              "from": "p-pos",
+              "to": "i-sync",
+              "type": "triggers"
+            },
+            {
+              "from": "i-sync",
+              "to": "m-fact",
+              "type": "triggers"
+            },
+            {
+              "from": "m-fact",
+              "to": "m-taskmanage",
+              "type": "triggers"
+            },
+            {
+              "from": "m-fact",
+              "to": "m-commission",
+              "type": "triggers"
+            },
+            {
+              "from": "m-taskmanage",
+              "to": "t-myl_task_progress",
+              "type": "writes"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/IncomeFactConsumeAppService.java",
+              "note": "任务事实独立消费\nom-servser · dev",
+              "startLine": 60,
+              "endLine": 105,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            },
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/application/CommissionFactConsumeAppService.java",
+              "note": "提成事实消费\nom-servser · dev",
+              "startLine": 64,
+              "endLine": 97,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            }
+          ]
+        },
+        {
+          "id": "booking-window",
+          "kind": "risk",
+          "status": "inferred",
+          "text": "有效预订判定与结账触发之间存在时序窗口。预订提交后的判定可能与异步回查交错，需要运行时证据才能判断实际影响。",
+          "objectIds": [
+            "r-race",
+            "f-checkout"
+          ],
+          "relationRefs": [
+            {
+              "from": "r-race",
+              "to": "f-checkout",
+              "type": "affects"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "pos-server/wolf-pos-api/src/main/java/com/kevin/pos/api/service/orderPay/impl/OrderPayServiceImpl.java",
+              "note": "POS 结账产生同步事件\npos-server · dev\n发布结账之后注册预订判定提交后回调。",
+              "startLine": 5206,
+              "endLine": 5214,
+              "revision": "c38043e3c0752e2cb82ec9fba9ee14e79de6333c",
+              "symbol": "OrderPayServiceImpl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkout-main",
+      "title": "结账事件到事实、任务进度与持续性提成",
+      "mode": "main_chain",
+      "layout": "layered",
+      "rootId": "p-pos",
+      "objectIds": [
+        "p-pos",
+        "i-sync",
+        "m-fact",
+        "m-taskmanage",
+        "t-myl_task_progress",
+        "m-commission"
+      ],
+      "nodeHints": [
+        {
+          "objectId": "p-pos",
+          "level": "primary",
+          "group": "POS 交易"
+        },
+        {
+          "objectId": "i-sync",
+          "level": "primary",
+          "group": "订单事件"
+        },
+        {
+          "objectId": "m-fact",
+          "level": "primary",
+          "group": "事实与归属"
+        },
+        {
+          "objectId": "m-taskmanage",
+          "level": "primary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "t-myl_task_progress",
+          "level": "secondary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "m-commission",
+          "level": "primary",
+          "group": "提成与结算"
+        }
+      ],
+      "mainPaths": [
+        {
+          "id": "pos-fact",
+          "title": "POS 同步到 OM 事实",
+          "relations": [
+            {
+              "from": "p-pos",
+              "to": "i-sync",
+              "type": "triggers"
+            },
+            {
+              "from": "i-sync",
+              "to": "m-fact",
+              "type": "triggers"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "pos-server/wolf-pos-api/src/main/java/com/kevin/pos/api/service/orderPay/impl/OrderPayServiceImpl.java",
+              "note": "POS 结账产生同步事件\npos-server · dev\n发布结账之后注册预订判定提交后回调。",
+              "startLine": 5206,
+              "endLine": 5214,
+              "revision": "c38043e3c0752e2cb82ec9fba9ee14e79de6333c",
+              "symbol": "OrderPayServiceImpl"
+            },
+            {
+              "kind": "document",
+              "path": "om-servser/doc/满员力项目部署文档-2026-10-22.md",
+              "note": "同步任务依赖及路由建表\nom-servser · dev\n随仓说明。表存在性、路由启用、扫描频次须核对实际环境。\n用于说明设计或部署资料。",
+              "startLine": 1081,
+              "endLine": 1106,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            }
+          ]
+        },
+        {
+          "id": "task-progress",
+          "title": "按任务实例匹配并写入进度",
+          "relations": [
+            {
+              "from": "m-fact",
+              "to": "m-taskmanage",
+              "type": "triggers"
+            },
+            {
+              "from": "m-taskmanage",
+              "to": "t-myl_task_progress",
+              "type": "writes"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/IncomeFactConsumeAppService.java",
+              "note": "任务事实独立消费\nom-servser · dev",
+              "startLine": 60,
+              "endLine": 105,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            },
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/IncomeFactConsumeAppService.java",
+              "note": "任务事实独立消费\nom-servser · dev",
+              "startLine": 60,
+              "endLine": 105,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            }
+          ]
+        },
+        {
+          "id": "commission-consume",
+          "title": "按提成规则独立消费",
+          "relations": [
+            {
+              "from": "m-fact",
+              "to": "m-commission",
+              "type": "triggers"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/application/CommissionFactConsumeAppService.java",
+              "note": "提成事实消费\nom-servser · dev",
+              "startLine": 64,
+              "endLine": 97,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkout-trace",
+      "mode": "trace",
+      "title": "事实构建的证据追溯",
+      "layout": "layered",
+      "rootId": "m-fact"
+    },
+    {
+      "id": "checkout-impact",
+      "mode": "impact",
+      "title": "事实构建的影响探索",
+      "layout": "radial",
+      "rootId": "m-fact"
+    }
+  ]
+}

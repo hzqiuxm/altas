@@ -10,6 +10,9 @@
 - `evidence`：kind（source_code/ddl/config/document/test/git/other）、path、note，选填 symbol、startLine、endLine、revision。路径以项目根为基准，不能含敏感信息。行号从 1 开始，必须成对出现。confirmed 至少一条证据。`--source-root` 检查本地文件存在及行范围，不验证语义真实性；Git 类型不检查路径。
 - `relations`：from、to、type、label；可选 status、evidence。禁止悬空引用。每条逻辑边只写一次；自动生成反向导航。建议关系类型 belongs_to、implements、calls、reads、writes、depends_on、governs、triggers、physical_fk、logical_ref 等。推断关系明确状态。
 - `diagrams`：id、title、kind、nodes、edges，可选 ownerId、description。节点 id、label，可选 objectId、group、x、y（0–1，节点中心相对坐标，成对使用）；边 from、to，可选 label/status。kind 支持 architecture、domain、flow、sequence、state、er、dependency、dataflow。通用节点图用于表达关系；需要严格 UML/泳道语义时补充 sections 表格。节点无坐标时自动按输入顺序网格排布；复杂图建议分图并明确坐标。
+- 单一事实向多个业务分支展开时，可选 `display: "trace"`。保留且仅保留一个没有 `group` 的起始节点，后续节点用 `group` 标记分支，入边的起点排在终点之前。每个分支节点需要入边，起始节点只向外连。该视图将同一分支中依赖层级相同的节点并排展示。
+- 需要点击核对的边提供 `label` 和 `inspect`。`inspect.condition` 写实际匹配条件，`inspect.fields` 写关联字段列表，每项含 `name`、`meaning`，`inspect.evidence` 复用现有证据结构。用示例值演示结果时，在图描述及条件中明示示例条件。
+- `project.startPage` 可选 `home` 或 `graphs`，省略时打开项目全景。独立图谱示例可用 `graphs` 直接打开关系图谱。
 - `coverage`：included、excluded、unknown、conflicts 字符串数组；可选 scannedFiles、totalFiles（明确口径）。统计仅基于对象计数，不将其当成覆盖率。
 
 ## 类型与标准 details 字段（固定展示顺序）

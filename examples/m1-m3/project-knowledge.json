@@ -1,0 +1,873 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "name": "满员力 M1/M3",
+    "summary": "以一笔虚构的助教课结账，追溯任务归属和提成计算。依据 OM dev 源码与满员力分析报告，员工、实例和详单均用于演示。",
+    "version": "满员力业务图谱示例",
+    "branch": "dev",
+    "commit": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+    "startPage": "graphs",
+    "scope": [
+      "助教课事实",
+      "员工任务归属",
+      "提成与月结"
+    ]
+  },
+  "objects": [
+    {
+      "id": "checkout",
+      "type": "entity",
+      "name": "结账事实 · 助教课详单 X",
+      "summary": "虚构案例。甲促单，丙上课，乙为管理教练，丁为招聘教练。假设本笔有效业绩时长为 3,600 秒。",
+      "status": "inferred",
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis-report.md",
+          "startLine": 20,
+          "endLine": 22,
+          "note": "原分析报告的示例把促单人、上课助教、管理教练和招聘人设为四个主体；具体角色和规则用作演示。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/fact/application/build/assistant/AssistantClassFactRecordBuildStrategy.java",
+          "startLine": 301,
+          "endLine": 337,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "在助教课详单构建时，写入上课助教、业绩时长、促单人、管理教练、招聘人和名单规则。"
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "type": "metric",
+      "name": "M1 · 甲的任务实例",
+      "summary": "若甲的实例按促单人筛选，且配置的时长目标命中，则贡献进入甲自己的任务。",
+      "status": "inferred",
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis-report.md",
+          "startLine": 20,
+          "endLine": 22,
+          "note": "原分析报告的示例把促单人、上课助教、管理教练和招聘人设为四个主体；具体角色和规则用作演示。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+          "startLine": 48,
+          "endLine": 87,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "type": "metric",
+      "name": "M3 · 乙的任务实例",
+      "summary": "若乙的实例按管理教练筛选，且自身目标命中，则贡献进入乙自己的任务。",
+      "status": "inferred",
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis-report.md",
+          "startLine": 20,
+          "endLine": 22,
+          "note": "原分析报告的示例把促单人、上课助教、管理教练和招聘人设为四个主体；具体角色和规则用作演示。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+          "startLine": 48,
+          "endLine": 87,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "type": "table",
+      "name": "各自的任务进度",
+      "summary": "甲、乙命中时分别按各自实例写入 myl_task_progress，沿 fact_id 回到同一详单。",
+      "status": "confirmed",
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 47,
+          "endLine": 48,
+          "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+          "symbol": "TaskProgressJudgeAppService.java:110–175"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 68,
+          "endLine": 69,
+          "note": "进度与事实的关联通过实例与事实 ID，并由复合唯一键防重。"
+        }
+      ]
+    },
+    {
+      "id": "fee",
+      "type": "rule",
+      "name": "提成受益人与费种",
+      "summary": "提成独立消费同一事实。乙按规则可能有管理费，丁可能有招聘费；甲的推课费及乙的让度取决于名单规则及事实快照。",
+      "status": "inferred",
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/model/FactBilling.java",
+          "startLine": 73,
+          "endLine": 143,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "从事实取费用计算需要的角色和账务输入。"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+          "startLine": 19,
+          "endLine": 26,
+          "note": "管理费、招聘费、名单分佣和任务分别核对；示例中的甲、乙、丁对应不同费用角色。"
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "table",
+      "name": "逐笔收益过程账",
+      "summary": "符合条件的费用形成 myl_income_calc_detail；重点名单分佣可查看 myl_push_calc_snapshot。",
+      "status": "confirmed",
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/application/CommissionFactConsumeAppService.java",
+          "startLine": 55,
+          "endLine": 99,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "提成按门店组织事实消费，逐笔明细与消费标记由本链维护。"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+          "startLine": 85,
+          "endLine": 86,
+          "note": "推课快照和逐笔过程账具备各自的索引及归账关联。"
+        }
+      ]
+    },
+    {
+      "id": "settled",
+      "type": "table",
+      "name": "月度提成定案",
+      "summary": "账期内待结的提成明细按费种和受益人汇总写入 myl_income_final_detail。",
+      "status": "confirmed",
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/CommissionMonthSettleAppService.java",
+          "startLine": 97,
+          "endLine": 165,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "确定有效账期，按费种和受益人汇总，写入定案并回标过程明细。"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+          "startLine": 68,
+          "endLine": 71,
+          "note": "管理费和招聘费在月结按汇总贡献重算；名单相关费用按逐笔金额求和。发放需独立证据。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "checkout",
+      "to": "m1",
+      "type": "leads_to",
+      "label": "按促单人匹配",
+      "status": "inferred",
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis-report.md",
+          "startLine": 20,
+          "endLine": 22,
+          "note": "原分析报告的示例把促单人、上课助教、管理教练和招聘人设为四个主体；具体角色和规则用作演示。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/fact/application/build/assistant/AssistantClassFactRecordBuildStrategy.java",
+          "startLine": 301,
+          "endLine": 337,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "在助教课详单构建时，写入上课助教、业绩时长、促单人、管理教练、招聘人和名单规则。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+          "startLine": 48,
+          "endLine": 87,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 47,
+          "endLine": 48,
+          "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+          "symbol": "TaskProgressJudgeAppService.java:110–175"
+        }
+      ]
+    },
+    {
+      "from": "checkout",
+      "to": "m3",
+      "type": "leads_to",
+      "label": "按管理教练匹配",
+      "status": "inferred",
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis-report.md",
+          "startLine": 20,
+          "endLine": 22,
+          "note": "原分析报告的示例把促单人、上课助教、管理教练和招聘人设为四个主体；具体角色和规则用作演示。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/fact/application/build/assistant/AssistantClassFactRecordBuildStrategy.java",
+          "startLine": 301,
+          "endLine": 337,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "在助教课详单构建时，写入上课助教、业绩时长、促单人、管理教练、招聘人和名单规则。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+          "startLine": 48,
+          "endLine": 87,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 47,
+          "endLine": 48,
+          "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+          "symbol": "TaskProgressJudgeAppService.java:110–175"
+        }
+      ]
+    },
+    {
+      "from": "m1",
+      "to": "progress",
+      "type": "leads_to",
+      "label": "写入甲的进度",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 48,
+          "endLine": 48,
+          "note": "根据当前实例生成并批量保存进度。",
+          "symbol": "TaskProgressJudgeAppService.java:51–63"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 47,
+          "endLine": 48,
+          "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+          "symbol": "TaskProgressJudgeAppService.java:110–175"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 68,
+          "endLine": 69,
+          "note": "进度与事实的关联通过实例与事实 ID，并由复合唯一键防重。"
+        }
+      ]
+    },
+    {
+      "from": "m3",
+      "to": "progress",
+      "type": "leads_to",
+      "label": "写入乙的进度",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 48,
+          "endLine": 48,
+          "note": "根据当前实例生成并批量保存进度。",
+          "symbol": "TaskProgressJudgeAppService.java:51–63"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 47,
+          "endLine": 48,
+          "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+          "symbol": "TaskProgressJudgeAppService.java:110–175"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+          "startLine": 68,
+          "endLine": 69,
+          "note": "进度与事实的关联通过实例与事实 ID，并由复合唯一键防重。"
+        }
+      ]
+    },
+    {
+      "from": "checkout",
+      "to": "fee",
+      "type": "leads_to",
+      "label": "按费种判定归属",
+      "status": "inferred",
+      "evidence": [
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/model/FactBilling.java",
+          "startLine": 73,
+          "endLine": 143,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "从事实取费用计算需要的角色和账务输入。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/service/ManageFeeCalculator.java",
+          "startLine": 65,
+          "endLine": 81,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "从符合要求的管理关系和配置进入费用计算。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/service/RecruitFeeCalculator.java",
+          "startLine": 58,
+          "endLine": 160,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "根据事实招聘归属和助教当前任职规则判断招聘费。"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+          "startLine": 19,
+          "endLine": 26,
+          "note": "管理费、招聘费、名单分佣和任务分别核对；示例中的甲、乙、丁对应不同费用角色。"
+        }
+      ]
+    },
+    {
+      "from": "fee",
+      "to": "ledger",
+      "type": "leads_to",
+      "label": "逐笔写入过程账",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/service/PushFeeCalculator.java",
+          "startLine": 133,
+          "endLine": 194,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "使用名单规则快照和本笔时长拆分推课实得、让度及门店抽佣。"
+        },
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/application/CommissionFactConsumeAppService.java",
+          "startLine": 55,
+          "endLine": 99,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "提成按门店组织事实消费，逐笔明细与消费标记由本链维护。"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+          "startLine": 85,
+          "endLine": 86,
+          "note": "推课快照和逐笔过程账具备各自的索引及归账关联。"
+        }
+      ]
+    },
+    {
+      "from": "ledger",
+      "to": "settled",
+      "type": "leads_to",
+      "label": "按账期月结",
+      "status": "confirmed",
+      "evidence": [
+        {
+          "kind": "source_code",
+          "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/CommissionMonthSettleAppService.java",
+          "startLine": 97,
+          "endLine": 165,
+          "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+          "note": "确定有效账期，按费种和受益人汇总，写入定案并回标过程明细。"
+        },
+        {
+          "kind": "document",
+          "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+          "startLine": 68,
+          "endLine": 71,
+          "note": "管理费和招聘费在月结按汇总贡献重算；名单相关费用按逐笔金额求和。发放需独立证据。"
+        }
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "m1-m3-attribution",
+      "title": "同一笔结账的任务归属与提成",
+      "kind": "flow",
+      "display": "trace",
+      "description": "示例详单 X。甲促单、丙上课、乙是管理教练、丁是招聘教练，假设业绩时长为 3,600 秒。点击连线查看关联字段、条件和来源。",
+      "nodes": [
+        {
+          "id": "checkout",
+          "label": "结账事实 · 助教课详单 X",
+          "objectId": "checkout"
+        },
+        {
+          "id": "m1",
+          "label": "M1 · 甲的任务实例",
+          "objectId": "m1",
+          "group": "任务归属"
+        },
+        {
+          "id": "m3",
+          "label": "M3 · 乙的任务实例",
+          "objectId": "m3",
+          "group": "任务归属"
+        },
+        {
+          "id": "progress",
+          "label": "各自的任务进度",
+          "objectId": "progress",
+          "group": "任务归属"
+        },
+        {
+          "id": "fee",
+          "label": "提成受益人与费种",
+          "objectId": "fee",
+          "group": "提成计算"
+        },
+        {
+          "id": "ledger",
+          "label": "逐笔收益过程账",
+          "objectId": "ledger",
+          "group": "提成计算"
+        },
+        {
+          "id": "settled",
+          "label": "月度提成定案",
+          "objectId": "settled",
+          "group": "提成计算"
+        }
+      ],
+      "edges": [
+        {
+          "from": "checkout",
+          "to": "m1",
+          "label": "按促单人匹配",
+          "inspect": {
+            "condition": "本例配置 M1 的范围取促单人、目标取业绩时长。甲的实例处于可消费状态且事实落在考核窗口内，只有事实的促单人命中甲所配置的范围、目标条件也命中时，才按该实例累计贡献。有效代下单来源和非空业绩关联人是事实携带促单人的前提。",
+            "fields": [
+              {
+                "name": "ownerFieldKey",
+                "meaning": "本例配置为 order_promoter_id，详单 X 的值为甲。"
+              },
+              {
+                "name": "targetFieldKey",
+                "meaning": "本例配置为 kpi_billing_duration，详单 X 设为 3,600 秒。"
+              },
+              {
+                "name": "myl_task_instance.employee_id",
+                "meaning": "甲是本例任务承接人，实例规则决定范围和目标。"
+              }
+            ],
+            "evidence": [
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis-report.md",
+                "startLine": 20,
+                "endLine": 22,
+                "note": "原分析报告的示例把促单人、上课助教、管理教练和招聘人设为四个主体；具体角色和规则用作演示。"
+              },
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/fact/application/build/assistant/AssistantClassFactRecordBuildStrategy.java",
+                "startLine": 301,
+                "endLine": 337,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "在助教课详单构建时，写入上课助教、业绩时长、促单人、管理教练、招聘人和名单规则。"
+              },
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+                "startLine": 48,
+                "endLine": 87,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+                "startLine": 47,
+                "endLine": 48,
+                "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+                "symbol": "TaskProgressJudgeAppService.java:110–175"
+              }
+            ]
+          },
+          "status": "inferred"
+        },
+        {
+          "from": "checkout",
+          "to": "m3",
+          "label": "按管理教练匹配",
+          "inspect": {
+            "condition": "本例配置 M3 按管理教练坐标核对乙。乙的实例可消费、事实落入考核窗口、范围条件从该详单的管理教练集合命中乙时，再执行该实例自己的目标条件。甲是否命中 M1 不影响乙的判定。",
+            "fields": [
+              {
+                "name": "ownerFieldKey",
+                "meaning": "本例配置为 manage_coach_id，详单 X 的管理教练集合包含乙。"
+              },
+              {
+                "name": "targetFieldKey",
+                "meaning": "读取乙的实例所选目标指标配置，具体目标及阈值以实际配置为准。"
+              },
+              {
+                "name": "myl_task_instance.employee_id",
+                "meaning": "本例实例承接人为乙。"
+              }
+            ],
+            "evidence": [
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis-report.md",
+                "startLine": 20,
+                "endLine": 22,
+                "note": "原分析报告的示例把促单人、上课助教、管理教练和招聘人设为四个主体；具体角色和规则用作演示。"
+              },
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/fact/application/build/assistant/AssistantClassFactRecordBuildStrategy.java",
+                "startLine": 301,
+                "endLine": 337,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "在助教课详单构建时，写入上课助教、业绩时长、促单人、管理教练、招聘人和名单规则。"
+              },
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+                "startLine": 48,
+                "endLine": 87,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+                "startLine": 47,
+                "endLine": 48,
+                "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+                "symbol": "TaskProgressJudgeAppService.java:110–175"
+              }
+            ]
+          },
+          "status": "inferred"
+        },
+        {
+          "from": "m1",
+          "to": "progress",
+          "label": "写入甲的进度",
+          "inspect": {
+            "condition": "甲的实例范围命中后生成该实例的进度记录。目标命中时按实例规则计贡献，范围命中而目标未命中时，可能留零贡献；同一事实在同一实例内去重。",
+            "fields": [
+              {
+                "name": "task_instance_id",
+                "meaning": "甲的任务实例 ID。"
+              },
+              {
+                "name": "fact_id",
+                "meaning": "详单 X 形成的事实 ID。"
+              },
+              {
+                "name": "contribution_value",
+                "meaning": "该实例按规则得到的本笔贡献。"
+              }
+            ],
+            "evidence": [
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+                "startLine": 48,
+                "endLine": 48,
+                "note": "根据当前实例生成并批量保存进度。",
+                "symbol": "TaskProgressJudgeAppService.java:51–63"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+                "startLine": 47,
+                "endLine": 48,
+                "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+                "symbol": "TaskProgressJudgeAppService.java:110–175"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+                "startLine": 68,
+                "endLine": 69,
+                "note": "进度与事实的关联通过实例与事实 ID，并由复合唯一键防重。"
+              }
+            ]
+          },
+          "status": "confirmed"
+        },
+        {
+          "from": "m3",
+          "to": "progress",
+          "label": "写入乙的进度",
+          "inspect": {
+            "condition": "乙的实例独立判定并写入自己的记录。同一事实可以分别关联两个命中的实例，按各自的实例 ID 与事实 ID 防重。",
+            "fields": [
+              {
+                "name": "task_instance_id",
+                "meaning": "乙的任务实例 ID，与甲不同。"
+              },
+              {
+                "name": "fact_id",
+                "meaning": "与甲的进度指向同一条详单 X 事实。"
+              },
+              {
+                "name": "contribution_value",
+                "meaning": "乙的实例按自己的目标规则取值。"
+              }
+            ],
+            "evidence": [
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+                "startLine": 48,
+                "endLine": 48,
+                "note": "根据当前实例生成并批量保存进度。",
+                "symbol": "TaskProgressJudgeAppService.java:51–63"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+                "startLine": 47,
+                "endLine": 48,
+                "note": "先筛选时间和已消费事实，再判定范围、目标，并以当前任务实例和事实生成进度。",
+                "symbol": "TaskProgressJudgeAppService.java:110–175"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/02-fact-task.md",
+                "startLine": 68,
+                "endLine": 69,
+                "note": "进度与事实的关联通过实例与事实 ID，并由复合唯一键防重。"
+              }
+            ]
+          },
+          "status": "confirmed"
+        },
+        {
+          "from": "checkout",
+          "to": "fee",
+          "label": "按费种判定归属",
+          "inspect": {
+            "condition": "提成直接消费事实。乙的管理费须有有效管理费配置及在职条件；丁的招聘费须符合助教任职配置、在职、期限及单价条件；只有命中固化的重点名单规则并具有有效推课人时，才按名单归属计算甲的推课收益、出资方让度和门店抽佣。本例乙仅在快照指定其为出资方时承担让度。",
+            "fields": [
+              {
+                "name": "manage_coach_id",
+                "meaning": "管理教练候选集合包含乙。"
+              },
+              {
+                "name": "recruit_coach_id",
+                "meaning": "本例招聘归属为丁。"
+              },
+              {
+                "name": "assistant_id",
+                "meaning": "上课助教丙用于匹配相应助教、组费或任职配置。"
+              },
+              {
+                "name": "order_promoter_id",
+                "meaning": "本例促单人甲，用于有效名单场景的推课归属。"
+              },
+              {
+                "name": "push_roster_rule",
+                "meaning": "事实固化的名单规则，用于确认让度方、计算单价及抽佣。"
+              }
+            ],
+            "evidence": [
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/model/FactBilling.java",
+                "startLine": 73,
+                "endLine": 143,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "从事实取费用计算需要的角色和账务输入。"
+              },
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/service/ManageFeeCalculator.java",
+                "startLine": 65,
+                "endLine": 81,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "从符合要求的管理关系和配置进入费用计算。"
+              },
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/service/RecruitFeeCalculator.java",
+                "startLine": 58,
+                "endLine": 160,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "根据事实招聘归属和助教当前任职规则判断招聘费。"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+                "startLine": 19,
+                "endLine": 26,
+                "note": "管理费、招聘费、名单分佣和任务分别核对；示例中的甲、乙、丁对应不同费用角色。"
+              }
+            ]
+          },
+          "status": "inferred"
+        },
+        {
+          "from": "fee",
+          "to": "ledger",
+          "label": "逐笔写入过程账",
+          "inspect": {
+            "condition": "管理费、招聘费按各自有效规则计价。名单分佣按事实快照计算推课实得、让度扣款和门店抽佣；快照记录相关身份和金额，符合条件的费用进入相应收益过程明细。",
+            "fields": [
+              {
+                "name": "fact_id",
+                "meaning": "关联到共用的事实 ID。"
+              },
+              {
+                "name": "commission_type",
+                "meaning": "区分管理、招聘、推课、名单让度及门店抽佣等费种。"
+              },
+              {
+                "name": "employee_id",
+                "meaning": "各费用行的归账人，按该费种独立确定。"
+              },
+              {
+                "name": "increment_earning_value",
+                "meaning": "本笔收益金额。累计收益字段另外记录。"
+              }
+            ],
+            "evidence": [
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/domain/service/PushFeeCalculator.java",
+                "startLine": 133,
+                "endLine": 194,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "使用名单规则快照和本笔时长拆分推课实得、让度及门店抽佣。"
+              },
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/commission/application/CommissionFactConsumeAppService.java",
+                "startLine": 55,
+                "endLine": 99,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "提成按门店组织事实消费，逐笔明细与消费标记由本链维护。"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+                "startLine": 85,
+                "endLine": 86,
+                "note": "推课快照和逐笔过程账具备各自的索引及归账关联。"
+              }
+            ]
+          },
+          "status": "confirmed"
+        },
+        {
+          "from": "ledger",
+          "to": "settled",
+          "label": "按账期月结",
+          "inspect": {
+            "condition": "仅纳入门店账期内待结明细，按费种与受益人分别归集。管理费和招聘费按汇总贡献以及月结规则重算；名单相关三类费用按本笔收益加总。定案对应月结结果，实际付款另核发放记录。",
+            "fields": [
+              {
+                "name": "business_time",
+                "meaning": "过程明细的业务时点，用来判断是否落入本期。"
+              },
+              {
+                "name": "commission_type",
+                "meaning": "决定分组及月结计价口径。"
+              },
+              {
+                "name": "employee_id",
+                "meaning": "对应定案受益人或门店占位。"
+              },
+              {
+                "name": "increment_earning_value",
+                "meaning": "名单相关费用按有符号的本笔金额累加。"
+              }
+            ],
+            "evidence": [
+              {
+                "kind": "source_code",
+                "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/CommissionMonthSettleAppService.java",
+                "startLine": 97,
+                "endLine": 165,
+                "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+                "note": "确定有效账期，按费种和受益人汇总，写入定案并回标过程明细。"
+              },
+              {
+                "kind": "document",
+                "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+                "startLine": 68,
+                "endLine": 71,
+                "note": "管理费和招聘费在月结按汇总贡献重算；名单相关费用按逐笔金额求和。发放需独立证据。"
+              }
+            ]
+          },
+          "status": "confirmed"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "included": [
+      "助教结账事实",
+      "M1/M3 示例的两个实例匹配",
+      "提成逐笔过程与月结"
+    ],
+    "excluded": [
+      "当天撤销与冲减",
+      "任务奖励结算与兑换"
+    ],
+    "unknown": [
+      "真实门店的指标坐标、实例规则、名单与抽佣配置",
+      "实际发放结果"
+    ],
+    "conflicts": []
+  }
+}

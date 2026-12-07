@@ -1,0 +1,357 @@
+{
+  "graphProfileVersion": "1.0.0",
+  "knowledgeSchemaVersion": "1.0.0",
+  "views": [
+    {
+      "id": "attribution-overview",
+      "title": "一笔结账，两条计算链",
+      "mode": "overview",
+      "layout": "radial",
+      "rootId": "checkout",
+      "objectIds": [
+        "checkout",
+        "m1",
+        "m3",
+        "progress",
+        "fee",
+        "ledger",
+        "settled"
+      ],
+      "nodeHints": [
+        {
+          "objectId": "checkout",
+          "level": "primary",
+          "group": "结账事实"
+        },
+        {
+          "objectId": "m1",
+          "level": "primary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "m3",
+          "level": "primary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "progress",
+          "level": "secondary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "fee",
+          "level": "primary",
+          "group": "提成计算"
+        },
+        {
+          "objectId": "ledger",
+          "level": "secondary",
+          "group": "提成计算"
+        },
+        {
+          "objectId": "settled",
+          "level": "secondary",
+          "group": "提成计算"
+        }
+      ],
+      "mainPaths": [
+        {
+          "id": "m1-task",
+          "title": "M1 · 按促单人匹配任务",
+          "relations": [
+            {
+              "from": "checkout",
+              "to": "m1",
+              "type": "leads_to"
+            },
+            {
+              "from": "m1",
+              "to": "progress",
+              "type": "leads_to"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+              "startLine": 48,
+              "endLine": 87,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+              "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+            }
+          ]
+        },
+        {
+          "id": "m3-task",
+          "title": "M3 · 按管理教练匹配任务",
+          "relations": [
+            {
+              "from": "checkout",
+              "to": "m3",
+              "type": "leads_to"
+            },
+            {
+              "from": "m3",
+              "to": "progress",
+              "type": "leads_to"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+              "startLine": 48,
+              "endLine": 87,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+              "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+            }
+          ]
+        },
+        {
+          "id": "commission",
+          "title": "提成归属、过程账与月度定案",
+          "relations": [
+            {
+              "from": "checkout",
+              "to": "fee",
+              "type": "leads_to"
+            },
+            {
+              "from": "fee",
+              "to": "ledger",
+              "type": "leads_to"
+            },
+            {
+              "from": "ledger",
+              "to": "settled",
+              "type": "leads_to"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "document",
+              "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+              "startLine": 19,
+              "endLine": 26,
+              "note": "管理费、招聘费、名单分佣和任务分别核对；示例中的甲、乙、丁对应不同费用角色。"
+            },
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/CommissionMonthSettleAppService.java",
+              "startLine": 97,
+              "endLine": 165,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+              "note": "确定有效账期，按费种和受益人汇总，写入定案并回标过程明细。"
+            }
+          ]
+        }
+      ],
+      "insights": [
+        {
+          "id": "separate-attribution",
+          "kind": "summary",
+          "status": "inferred",
+          "text": "同一条助教课事实进入任务和提成两条链。演示中的 M1 按促单人匹配甲，M3 按管理教练匹配乙。提成受益人由适用费种的规则独立决定。",
+          "objectIds": [
+            "checkout",
+            "m1",
+            "m3",
+            "fee"
+          ],
+          "relationRefs": [
+            {
+              "from": "checkout",
+              "to": "m1",
+              "type": "leads_to"
+            },
+            {
+              "from": "checkout",
+              "to": "m3",
+              "type": "leads_to"
+            },
+            {
+              "from": "checkout",
+              "to": "fee",
+              "type": "leads_to"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "document",
+              "path": "doc-req/满员力产品设计/atlas-output/analysis-report.md",
+              "startLine": 20,
+              "endLine": 22,
+              "note": "原分析报告的示例把促单人、上课助教、管理教练和招聘人设为四个主体；具体角色和规则用作演示。"
+            },
+            {
+              "kind": "document",
+              "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+              "startLine": 19,
+              "endLine": 26,
+              "note": "管理费、招聘费、名单分佣和任务分别核对；示例中的甲、乙、丁对应不同费用角色。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attribution-main",
+      "title": "从详单 X 到任务进度和月结",
+      "mode": "main_chain",
+      "layout": "layered",
+      "rootId": "checkout",
+      "objectIds": [
+        "checkout",
+        "m1",
+        "m3",
+        "progress",
+        "fee",
+        "ledger",
+        "settled"
+      ],
+      "nodeHints": [
+        {
+          "objectId": "checkout",
+          "level": "primary",
+          "group": "结账事实"
+        },
+        {
+          "objectId": "m1",
+          "level": "primary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "m3",
+          "level": "primary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "progress",
+          "level": "secondary",
+          "group": "任务归属"
+        },
+        {
+          "objectId": "fee",
+          "level": "primary",
+          "group": "提成计算"
+        },
+        {
+          "objectId": "ledger",
+          "level": "secondary",
+          "group": "提成计算"
+        },
+        {
+          "objectId": "settled",
+          "level": "secondary",
+          "group": "提成计算"
+        }
+      ],
+      "mainPaths": [
+        {
+          "id": "m1-task",
+          "title": "M1 · 按促单人匹配任务",
+          "relations": [
+            {
+              "from": "checkout",
+              "to": "m1",
+              "type": "leads_to"
+            },
+            {
+              "from": "m1",
+              "to": "progress",
+              "type": "leads_to"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+              "startLine": 48,
+              "endLine": 87,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+              "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+            }
+          ]
+        },
+        {
+          "id": "m3-task",
+          "title": "M3 · 按管理教练匹配任务",
+          "relations": [
+            {
+              "from": "checkout",
+              "to": "m3",
+              "type": "leads_to"
+            },
+            {
+              "from": "m3",
+              "to": "progress",
+              "type": "leads_to"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/taskmanage/application/assembler/TaskRuleJudgeAssembler.java",
+              "startLine": 48,
+              "endLine": 87,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+              "note": "将范围指标转换为 ownerFieldKey 取值，将目标指标转换为 targetFieldKey 取值；具体配置由任务实例携带。"
+            }
+          ]
+        },
+        {
+          "id": "commission",
+          "title": "提成归属、过程账与月度定案",
+          "relations": [
+            {
+              "from": "checkout",
+              "to": "fee",
+              "type": "leads_to"
+            },
+            {
+              "from": "fee",
+              "to": "ledger",
+              "type": "leads_to"
+            },
+            {
+              "from": "ledger",
+              "to": "settled",
+              "type": "leads_to"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "document",
+              "path": "doc-req/满员力产品设计/atlas-output/analysis/03-commission-income.md",
+              "startLine": 19,
+              "endLine": 26,
+              "note": "管理费、招聘费、名单分佣和任务分别核对；示例中的甲、乙、丁对应不同费用角色。"
+            },
+            {
+              "kind": "source_code",
+              "path": "om-servser/wolf-om-api/src/main/java/com/kevin/om/api/myl_module/income/application/CommissionMonthSettleAppService.java",
+              "startLine": 97,
+              "endLine": 165,
+              "revision": "b6bd74dd2125a3a4804c79733b1247a30a15b8a8",
+              "note": "确定有效账期，按费种和受益人汇总，写入定案并回标过程明细。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkout-trace",
+      "mode": "trace",
+      "title": "结账事实的证据追溯",
+      "layout": "layered",
+      "rootId": "checkout"
+    },
+    {
+      "id": "checkout-impact",
+      "mode": "impact",
+      "title": "结账事实的影响探索",
+      "layout": "radial",
+      "rootId": "checkout"
+    }
+  ]
+}
