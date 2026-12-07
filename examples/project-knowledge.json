@@ -1,0 +1,913 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "name": "订单交易中心 · 演示项目",
+    "summary": "从交易业务价值到核心流程、计算规则、数据结构与实现证据，体验 Atlas 的渐进式知识探索。所有内容均为虚构演示，不代表任何真实生产系统。",
+    "version": "demo-1.0",
+    "scope": [
+      "虚构订单交易域"
+    ],
+    "stack": [
+      "业务建模",
+      "REST API（示例）",
+      "关系数据库（示例）"
+    ]
+  },
+  "objects": [
+    {
+      "id": "BA-order",
+      "type": "business_architecture",
+      "name": "交易业务架构",
+      "summary": "将消费行为转换为有效订单和结算结果。",
+      "status": "confirmed",
+      "details": {
+        "goals": [
+          "完成订单交易闭环"
+        ],
+        "roles": [
+          "客户",
+          "交易服务",
+          "支付渠道（示意）"
+        ],
+        "valueChain": [
+          "创建订单",
+          "核价",
+          "支付",
+          "结算"
+        ]
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 3,
+          "endLine": 3
+        }
+      ]
+    },
+    {
+      "id": "DOM-order",
+      "type": "domain",
+      "name": "订单交易域",
+      "summary": "管理从下单到结算的业务生命周期。",
+      "status": "confirmed",
+      "details": {
+        "purpose": "统一交易生命周期",
+        "boundaries": "不涵盖实际外部渠道清结算",
+        "capabilities": [
+          "下单",
+          "计价",
+          "支付确认",
+          "结算"
+        ],
+        "objects": [
+          "订单",
+          "支付记录"
+        ]
+      },
+      "sections": [
+        {
+          "title": "业务定位",
+          "level": 1,
+          "text": "订单交易域是交易业务的核心协调者。"
+        },
+        {
+          "title": "领域边界",
+          "level": 2,
+          "text": "支付渠道真实实现与外部清结算不在示例范围内。"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 3,
+          "endLine": 3
+        }
+      ]
+    },
+    {
+      "id": "CAP-settle",
+      "type": "capability",
+      "name": "订单结算能力",
+      "summary": "基于确认支付结果完成交易结算。",
+      "status": "confirmed",
+      "details": {
+        "purpose": "结束交易生命周期",
+        "inputs": [
+          "订单",
+          "支付确认"
+        ],
+        "outputs": [
+          "结算状态"
+        ]
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 4,
+          "endLine": 4
+        }
+      ]
+    },
+    {
+      "id": "ENT-order",
+      "type": "entity",
+      "name": "订单业务对象",
+      "summary": "包含交易身份、应收金额和交易状态。",
+      "status": "confirmed",
+      "details": {
+        "attributes": [
+          "订单ID",
+          "应收金额（分）",
+          "状态"
+        ],
+        "lifecycle": [
+          "PENDING",
+          "PAID",
+          "SETTLED"
+        ]
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 6,
+          "endLine": 6
+        }
+      ]
+    },
+    {
+      "id": "ARC-order",
+      "type": "architecture",
+      "name": "交易系统概要架构",
+      "summary": "示例模块及关系数据库的逻辑架构。",
+      "status": "confirmed",
+      "details": {
+        "context": "订单交易服务与支付适配器",
+        "components": [
+          "交易编排",
+          "计价",
+          "支付适配器"
+        ],
+        "deployment": "未提供部署信息"
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 10,
+          "endLine": 10
+        }
+      ]
+    },
+    {
+      "id": "MOD-settle",
+      "type": "module",
+      "name": "订单结算模块",
+      "summary": "编排核价、支付确认与结算。",
+      "status": "confirmed",
+      "details": {
+        "responsibility": "交易编排",
+        "functions": [
+          "订单核价",
+          "支付确认",
+          "完成结算"
+        ],
+        "mechanisms": "事务和幂等机制未确认"
+      },
+      "sections": [
+        {
+          "title": "概要认知",
+          "level": 1,
+          "text": "统一编排交易主链路。"
+        },
+        {
+          "title": "设计约束",
+          "level": 2,
+          "text": "失败支付不能直接进入已结算状态。"
+        },
+        {
+          "title": "实现细节",
+          "level": 3,
+          "text": "演示资料未提供真实 Service 或 Repository 实现。"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 4,
+          "endLine": 4
+        }
+      ]
+    },
+    {
+      "id": "WF-settle",
+      "type": "workflow",
+      "name": "订单支付结算流程",
+      "summary": "展示从订单创建到结算完成的主路径和失败分支。",
+      "status": "confirmed",
+      "details": {
+        "trigger": "创建订单",
+        "steps": [
+          "创建订单",
+          "计算应收",
+          "确认支付",
+          "完成结算"
+        ],
+        "exceptions": [
+          "支付失败：保留 PENDING"
+        ],
+        "transaction": "待确认",
+        "idempotency": "待确认"
+      },
+      "sections": [
+        {
+          "title": "业务目标",
+          "level": 1,
+          "text": "使有效支付的订单完成结算。"
+        },
+        {
+          "title": "异常分支",
+          "level": 2,
+          "text": "失败支付保留待支付状态。",
+          "table": {
+            "columns": [
+              "场景",
+              "处理"
+            ],
+            "rows": [
+              [
+                "支付成功",
+                "进入 PAID，随后 SETTLED"
+              ],
+              [
+                "支付失败",
+                "保持 PENDING"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "技术实现边界",
+          "level": 3,
+          "text": "未提供实际调用链，不虚构事务与重试。"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 4,
+          "endLine": 4
+        }
+      ]
+    },
+    {
+      "id": "BR-amount",
+      "type": "rule",
+      "name": "订单应收金额计算",
+      "summary": "有效优惠从原价中扣减，应收金额不能小于零。",
+      "status": "confirmed",
+      "details": {
+        "purpose": "确定最终应收",
+        "inputs": [
+          "原价（分）",
+          "有效优惠（分）"
+        ],
+        "expression": "max(0, originalAmount - discount)",
+        "output": "应收金额（分）",
+        "examples": {
+          "columns": [
+            "原价（分）",
+            "优惠（分）",
+            "应收（分）"
+          ],
+          "rows": [
+            [
+              10000,
+              2000,
+              8000
+            ],
+            [
+              1000,
+              1200,
+              0
+            ],
+            [
+              1000,
+              0,
+              1000
+            ]
+          ]
+        },
+        "boundaries": "优惠有效性的具体校验未提供"
+      },
+      "sections": [
+        {
+          "title": "业务规则",
+          "level": 1,
+          "text": "金额以分表示，结果最小为 0。"
+        },
+        {
+          "title": "计算表达式",
+          "level": 2,
+          "text": "优惠大于原价时应收为 0。",
+          "code": "payable = max(0, original_amount - valid_discount)"
+        },
+        {
+          "title": "实现细节",
+          "level": 3,
+          "text": "只有演示需求证据，没有可执行代码。"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 5,
+          "endLine": 5
+        }
+      ]
+    },
+    {
+      "id": "DB-order",
+      "type": "table",
+      "name": "demo_order",
+      "summary": "订单主表，存储金额和状态。",
+      "status": "confirmed",
+      "details": {
+        "tableName": "demo_order",
+        "purpose": "保存订单交易主体",
+        "columns": {
+          "columns": [
+            "字段",
+            "类型",
+            "约束",
+            "业务含义"
+          ],
+          "rows": [
+            [
+              "id",
+              "bigint",
+              "PK",
+              "订单ID"
+            ],
+            [
+              "amount_cent",
+              "bigint",
+              "未定义",
+              "应收金额（分）"
+            ],
+            [
+              "status",
+              "varchar(20)",
+              "未定义",
+              "订单状态"
+            ]
+          ]
+        },
+        "constraints": [
+          "id 主键"
+        ],
+        "lifecycle": "创建订单时写入，后续更新状态（逻辑示意）"
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 6,
+          "endLine": 6
+        }
+      ]
+    },
+    {
+      "id": "DB-payment",
+      "type": "table",
+      "name": "demo_payment",
+      "summary": "支付记录表，按订单ID逻辑关联。",
+      "status": "confirmed",
+      "details": {
+        "tableName": "demo_payment",
+        "columns": {
+          "columns": [
+            "字段",
+            "类型",
+            "约束",
+            "业务含义"
+          ],
+          "rows": [
+            [
+              "id",
+              "bigint",
+              "PK",
+              "支付ID"
+            ],
+            [
+              "order_id",
+              "bigint",
+              "逻辑关联",
+              "订单ID"
+            ],
+            [
+              "amount_cent",
+              "bigint",
+              "未定义",
+              "支付金额（分）"
+            ]
+          ]
+        },
+        "constraints": [
+          "未确认物理外键"
+        ]
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 7,
+          "endLine": 7
+        }
+      ]
+    },
+    {
+      "id": "API-settle",
+      "type": "api",
+      "name": "订单结算接口",
+      "summary": "示例 REST 接口，提交支付引用。",
+      "status": "confirmed",
+      "details": {
+        "method": "POST",
+        "path": "/demo/orders/{id}/settle",
+        "request": {
+          "columns": [
+            "参数",
+            "说明"
+          ],
+          "rows": [
+            [
+              "paymentRef",
+              "支付业务引用"
+            ]
+          ]
+        },
+        "response": {
+          "columns": [
+            "字段",
+            "说明"
+          ],
+          "rows": [
+            [
+              "status",
+              "交易状态"
+            ]
+          ]
+        },
+        "auth": "未定义",
+        "errors": "未定义"
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 8,
+          "endLine": 8
+        }
+      ]
+    },
+    {
+      "id": "SM-order",
+      "type": "state_machine",
+      "name": "订单状态机",
+      "summary": "订单由待支付经过已支付进入已结算。",
+      "status": "confirmed",
+      "details": {
+        "initial": "PENDING",
+        "states": [
+          "PENDING",
+          "PAID",
+          "SETTLED"
+        ],
+        "transitions": {
+          "columns": [
+            "原状态",
+            "条件",
+            "目标状态"
+          ],
+          "rows": [
+            [
+              "PENDING",
+              "支付确认",
+              "PAID"
+            ],
+            [
+              "PAID",
+              "结算完成",
+              "SETTLED"
+            ],
+            [
+              "PENDING",
+              "支付失败",
+              "PENDING"
+            ]
+          ]
+        },
+        "terminal": "SETTLED"
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 9,
+          "endLine": 9
+        }
+      ]
+    },
+    {
+      "id": "IMP-settle",
+      "type": "implementation",
+      "name": "结算实现待追踪",
+      "summary": "示例未提供源码，保留技术实现缺口。",
+      "status": "unknown",
+      "details": {
+        "mechanisms": "真实代码、事务、并发控制均待确认"
+      },
+      "sections": [],
+      "evidence": []
+    },
+    {
+      "id": "TERM-payable",
+      "type": "glossary",
+      "name": "应收金额",
+      "summary": "原价扣除有效优惠后的非负金额。",
+      "status": "confirmed",
+      "details": {
+        "definition": "max(0, 原价 - 有效优惠)",
+        "context": "核价及结算"
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 5,
+          "endLine": 5
+        }
+      ]
+    },
+    {
+      "id": "MET-payable",
+      "type": "metric",
+      "name": "应收金额指标",
+      "summary": "单订单应收金额计算口径。",
+      "status": "confirmed",
+      "details": {
+        "formula": "max(0, 原价 - 有效优惠)",
+        "source": "demo_order.amount_cent（示例）",
+        "dimensions": [
+          "订单"
+        ]
+      },
+      "sections": [],
+      "evidence": [
+        {
+          "kind": "document",
+          "path": "examples/demo-source.md",
+          "note": "虚构演示说明，非真实源码证据",
+          "startLine": 5,
+          "endLine": 5
+        }
+      ]
+    },
+    {
+      "id": "RISK-idempotency",
+      "type": "risk",
+      "name": "重复结算风险待验证",
+      "summary": "需要检查重复请求是否可能导致重复入账，当前不是已确认缺陷。",
+      "status": "unknown",
+      "details": {
+        "severity": "待评估",
+        "impact": "结算与账务一致性",
+        "recommendation": "补充真实代码、唯一约束及并发测试证据",
+        "priority": "待确认"
+      },
+      "sections": [],
+      "evidence": []
+    }
+  ],
+  "relations": [
+    {
+      "from": "BA-order",
+      "to": "DOM-order",
+      "type": "contains",
+      "label": "包含领域",
+      "status": "inferred"
+    },
+    {
+      "from": "DOM-order",
+      "to": "CAP-settle",
+      "type": "contains",
+      "label": "业务能力",
+      "status": "inferred"
+    },
+    {
+      "from": "DOM-order",
+      "to": "ENT-order",
+      "type": "contains",
+      "label": "核心对象",
+      "status": "inferred"
+    },
+    {
+      "from": "DOM-order",
+      "to": "MOD-settle",
+      "type": "implements",
+      "label": "业务实现",
+      "status": "inferred"
+    },
+    {
+      "from": "ARC-order",
+      "to": "MOD-settle",
+      "type": "contains",
+      "label": "组件",
+      "status": "inferred"
+    },
+    {
+      "from": "MOD-settle",
+      "to": "WF-settle",
+      "type": "implements",
+      "label": "编排流程",
+      "status": "inferred"
+    },
+    {
+      "from": "WF-settle",
+      "to": "BR-amount",
+      "type": "uses",
+      "label": "应用规则",
+      "status": "inferred"
+    },
+    {
+      "from": "WF-settle",
+      "to": "SM-order",
+      "type": "triggers",
+      "label": "状态流转",
+      "status": "inferred"
+    },
+    {
+      "from": "BR-amount",
+      "to": "DB-order",
+      "type": "writes",
+      "label": "金额映射",
+      "status": "inferred"
+    },
+    {
+      "from": "DB-payment",
+      "to": "DB-order",
+      "type": "logical_ref",
+      "label": "逻辑关联，非物理外键",
+      "status": "inferred"
+    },
+    {
+      "from": "API-settle",
+      "to": "MOD-settle",
+      "type": "calls",
+      "label": "入口映射",
+      "status": "inferred"
+    },
+    {
+      "from": "WF-settle",
+      "to": "API-settle",
+      "type": "uses",
+      "label": "接口",
+      "status": "inferred"
+    },
+    {
+      "from": "MOD-settle",
+      "to": "IMP-settle",
+      "type": "implements",
+      "label": "实现待追踪",
+      "status": "inferred"
+    },
+    {
+      "from": "MOD-settle",
+      "to": "RISK-idempotency",
+      "type": "risk",
+      "label": "待验证风险",
+      "status": "inferred"
+    },
+    {
+      "from": "BR-amount",
+      "to": "MET-payable",
+      "type": "defines",
+      "label": "指标口径",
+      "status": "inferred"
+    },
+    {
+      "from": "BR-amount",
+      "to": "TERM-payable",
+      "type": "defines",
+      "label": "术语定义",
+      "status": "inferred"
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "G-overview",
+      "title": "业务与技术关联地图",
+      "kind": "domain",
+      "nodes": [
+        {
+          "id": "d",
+          "label": "订单交易域",
+          "objectId": "DOM-order",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "id": "m",
+          "label": "结算模块",
+          "objectId": "MOD-settle",
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "id": "w",
+          "label": "结算流程",
+          "objectId": "WF-settle",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "r",
+          "label": "金额规则",
+          "objectId": "BR-amount",
+          "x": 0.5,
+          "y": 1
+        },
+        {
+          "id": "db",
+          "label": "订单主表",
+          "objectId": "DB-order",
+          "x": 1,
+          "y": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "d",
+          "to": "m",
+          "label": "实现"
+        },
+        {
+          "from": "m",
+          "to": "w",
+          "label": "编排"
+        },
+        {
+          "from": "m",
+          "to": "r",
+          "label": "规则"
+        },
+        {
+          "from": "m",
+          "to": "db",
+          "label": "持久化"
+        }
+      ],
+      "description": "虚构演示关系，点击节点查看关联知识。"
+    },
+    {
+      "id": "G-flow",
+      "title": "订单支付结算主链路",
+      "kind": "flow",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "创建订单",
+          "objectId": "ENT-order",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "b",
+          "label": "计算应收",
+          "objectId": "BR-amount",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "id": "c",
+          "label": "确认支付",
+          "objectId": "API-settle",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "d",
+          "label": "完成结算",
+          "objectId": "MOD-settle",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "e",
+          "label": "待支付",
+          "objectId": "SM-order",
+          "x": 0.5,
+          "y": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        },
+        {
+          "from": "b",
+          "to": "c",
+          "label": ""
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "label": "成功"
+        },
+        {
+          "from": "c",
+          "to": "e",
+          "label": "失败"
+        }
+      ],
+      "description": "虚构演示关系，点击节点查看关联知识。",
+      "ownerId": "WF-settle"
+    },
+    {
+      "id": "G-er",
+      "title": "订单与支付记录 · 逻辑关联",
+      "kind": "er",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "demo_payment",
+          "objectId": "DB-payment",
+          "x": 0,
+          "y": 0.5
+        },
+        {
+          "id": "b",
+          "label": "demo_order",
+          "objectId": "DB-order",
+          "x": 1,
+          "y": 0.5
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "N : 1 逻辑关联"
+        }
+      ],
+      "description": "虚构演示关系，点击节点查看关联知识。",
+      "ownerId": "DB-order"
+    }
+  ],
+  "coverage": {
+    "included": [
+      "示例需求与数据结构",
+      "示例流程、规则、接口及逻辑关系"
+    ],
+    "excluded": [
+      "真实代码与生产环境",
+      "真实支付渠道及部署拓扑"
+    ],
+    "unknown": [
+      "事务边界、并发控制与幂等实现未提供",
+      "接口错误码和权限要求未定义"
+    ],
+    "conflicts": []
+  }
+}

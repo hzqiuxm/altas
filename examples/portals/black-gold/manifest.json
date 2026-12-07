@@ -1,0 +1,17 @@
+{
+  "projectName": "订单交易中心 · 演示项目",
+  "projectVersion": "demo-1.0",
+  "sourceCommit": null,
+  "schemaVersion": "1.0.0",
+  "rendererVersion": "1.1.0",
+  "designSystemVersion": "1.1.0",
+  "analyzerVersion": "1.1.0",
+  "theme": "black-gold",
+  "knowledgeSha256": "d12625ef9f90a6c95f7746ae02f44e7ea1dad0b30dbdf5848255cc62f102c80a",
+  "validationErrors": [],
+  "validationWarnings": [
+    "Semantic accuracy, sensitive data and runtime behavior require manual review."
+  ],
+  "builtAt": "2026-12-07T10:21:41.113729+00:00",
+  "html": "project-atlas.html"
+}
